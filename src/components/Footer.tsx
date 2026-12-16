@@ -137,7 +137,7 @@ export function Footer({
               App Download Links
             </h3>
             <p className="mt-3 text-xs text-neutral-400">
-              Get the official GCB Mobile App directly from your device store:
+              Get the GCB Mobile App using the download link for your device:
             </p>
             <div className="mt-3 flex flex-col gap-2">
               <a
@@ -146,7 +146,7 @@ export function Footer({
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-between px-3.5 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-white transition-colors"
               >
-                <span>Download on Google Play</span>
+                <span>Download for Android</span>
                 <ExternalLink className="w-3.5 h-3.5 text-[#F5B316]" />
               </a>
               <a
@@ -155,7 +155,7 @@ export function Footer({
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-between px-3.5 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs font-semibold text-white transition-colors"
               >
-                <span>Download on Apple App Store</span>
+                <span>Download for iOS</span>
                 <ExternalLink className="w-3.5 h-3.5 text-[#F5B316]" />
               </a>
             </div>

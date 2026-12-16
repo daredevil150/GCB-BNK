@@ -35,8 +35,17 @@ interface AppDownloadSectionProps {
   appOverrides: Record<string, AppLinkOverride>;
 }
 
-const GOOGLE_PLAY_REGEX = /^https:\/\/play\.google\.com\/store\/apps\/.+$/;
-const APP_STORE_REGEX = /^https:\/\/apps\.apple\.com\/.+$/;
+function isValidDownloadUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (
+      (url.protocol === 'https:' || url.protocol === 'http:') &&
+      url.hostname.length > 0
+    );
+  } catch {
+    return false;
+  }
+}
 
 export function AppDownloadSection({ appOverrides }: AppDownloadSectionProps) {
   const [selectedAppId, setSelectedAppId] = useState<'gcb-mobile' | 'g-money'>('gcb-mobile');
@@ -106,17 +115,13 @@ export function AppDownloadSection({ appOverrides }: AppDownloadSectionProps) {
     const cleanIos = iosInput.trim();
     const cleanNote = noteInput.trim();
 
-    if (!GOOGLE_PLAY_REGEX.test(cleanPlay) || cleanPlay.length < 35 || cleanPlay.length > 300) {
-      setLinkError(
-        'Google Play link must start with https://play.google.com/store/apps/ (35–300 characters).'
-      );
+    if (!isValidDownloadUrl(cleanPlay) || cleanPlay.length > 300) {
+      setLinkError('Enter a valid Android download URL using http:// or https:// (max 300 characters).');
       return;
     }
 
-    if (!APP_STORE_REGEX.test(cleanIos) || cleanIos.length < 25 || cleanIos.length > 300) {
-      setLinkError(
-        'Apple App Store link must start with https://apps.apple.com/ (25–300 characters).'
-      );
+    if (!isValidDownloadUrl(cleanIos) || cleanIos.length > 300) {
+      setLinkError('Enter a valid iOS download URL using http:// or https:// (max 300 characters).');
       return;
     }
 
@@ -136,7 +141,7 @@ export function AppDownloadSection({ appOverrides }: AppDownloadSectionProps) {
         updatedBy: user.uid,
         updatedAt: serverTimestamp(),
       });
-      setLinkSavedMsg(`Updated official store links for ${activeApp.name}.`);
+      setLinkSavedMsg(`Updated download links for ${activeApp.name}.`);
       setEditingLinks(false);
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, path);
@@ -153,7 +158,7 @@ export function AppDownloadSection({ appOverrides }: AppDownloadSectionProps) {
     const path = `app_links/${selectedAppId}`;
     try {
       await deleteDoc(doc(db, 'app_links', selectedAppId));
-      setLinkSavedMsg(`Restored default official store links for ${baseApp.name}.`);
+      setLinkSavedMsg(`Restored default download links for ${baseApp.name}.`);
       setEditingLinks(false);
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, path);
@@ -170,7 +175,7 @@ export function AppDownloadSection({ appOverrides }: AppDownloadSectionProps) {
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         <div className="rounded-2xl bg-[#1D1F22] text-white border border-neutral-800 overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            {/* Left Copy & Official App Store / Google Play Download Links */}
+            {/* Left Copy & App Download Links */}
             <div className="lg:col-span-7 p-5 sm:p-10 lg:p-12 flex flex-col justify-between">
               <div>
                 <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 sm:gap-4">
@@ -268,14 +273,14 @@ export function AppDownloadSection({ appOverrides }: AppDownloadSectionProps) {
                         htmlFor="admin-play-url"
                         className="block text-[11px] font-semibold text-neutral-300 mb-1"
                       >
-                        Google Play Store URL
+                        Android Download URL
                       </label>
                       <input
                         id="admin-play-url"
                         type="url"
                         value={playInput}
                         onChange={(e) => setPlayInput(e.target.value)}
-                        placeholder="https://play.google.com/store/apps/details?id=..."
+                        placeholder="https://example.com/android-app"
                         maxLength={300}
                         className="w-full px-3 py-2 bg-neutral-900 border border-neutral-700 rounded-lg text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-[#F5B316]"
                       />
@@ -286,14 +291,14 @@ export function AppDownloadSection({ appOverrides }: AppDownloadSectionProps) {
                         htmlFor="admin-ios-url"
                         className="block text-[11px] font-semibold text-neutral-300 mb-1"
                       >
-                        Apple App Store URL
+                        iOS Download URL
                       </label>
                       <input
                         id="admin-ios-url"
                         type="url"
                         value={iosInput}
                         onChange={(e) => setIosInput(e.target.value)}
-                        placeholder="https://apps.apple.com/..."
+                        placeholder="https://example.com/ios-app"
                         maxLength={300}
                         className="w-full px-3 py-2 bg-neutral-900 border border-neutral-700 rounded-lg text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-[#F5B316]"
                       />
@@ -447,7 +452,7 @@ export function AppDownloadSection({ appOverrides }: AppDownloadSectionProps) {
               {showQr ? (
                 <div className="bg-neutral-950/90 text-white rounded-2xl p-6 text-center max-w-xs w-full shadow-2xl border border-white/10">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#F5B316]">
-                    Official Store Redirect
+                    App Download Links
                   </p>
                   <h3 className="mt-1 font-display text-lg font-bold">
                     {activeApp.name}
@@ -462,7 +467,7 @@ export function AppDownloadSection({ appOverrides }: AppDownloadSectionProps) {
                     />
                   </div>
                   <p className="mt-4 text-xs text-neutral-300 leading-relaxed">
-                    Open your phone camera or click the Google Play / App Store buttons to install the verified app directly from official stores.
+                    Open your phone camera or use the Android and iOS download links to get the app.
                   </p>
                 </div>
               ) : (
@@ -536,7 +541,7 @@ export function AppDownloadSection({ appOverrides }: AppDownloadSectionProps) {
                         rel="noopener noreferrer"
                         className="min-h-[44px] flex items-center justify-center w-full text-center py-2.5 bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-semibold rounded-xl transition-colors"
                       >
-                        Open Official Store Page
+                        Open Android Download Link
                       </a>
                     </div>
                   </div>

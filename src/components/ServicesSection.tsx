@@ -131,7 +131,7 @@ export function ServicesSection({ onNavigate }: ServicesSectionProps) {
                         <div>
                           <p className="font-display text-sm font-bold">Android &amp; iOS</p>
                           <p className="text-[11px] text-neutral-300">
-                            Official Store Downloads
+                            App Download Links
                           </p>
                         </div>
                       </div>
