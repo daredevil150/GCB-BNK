@@ -1,0 +1,8 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-gcbbankplcperson-f931c194-5457-46d8-bd14-2e4135675a48",
+      "rules": "firestore.rules"
+    }
+  ]
+}
